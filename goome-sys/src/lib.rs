@@ -3,7 +3,7 @@
 
 use core::ffi::{c_char, c_double, c_int, c_long, c_void};
 
-pub const GOOME_VERSION: &str = "0.5.5";
+pub const GOOME_VERSION: &str = "0.5.8";
 
 pub enum goome {}
 pub enum goome_font {}
@@ -571,7 +571,8 @@ pub const GOOME_PRESET_PAPER: c_int = 3;
 pub const GOOME_PRESET_MINT: c_int = 4;
 pub const GOOME_PRESET_HIGH_CONTRAST: c_int = 5;
 pub const GOOME_PRESET_ROSE: c_int = 6;
-pub const GOOME_PRESET_COUNT: c_int = 7;
+pub const GOOME_PRESET_SKY: c_int = 7;
+pub const GOOME_PRESET_COUNT: c_int = 8;
 pub const GOOME_ACT_COPY: c_int = 0;
 pub const GOOME_ACT_CUT: c_int = 1;
 pub const GOOME_ACT_PASTE: c_int = 2;
@@ -656,6 +657,7 @@ extern "C" {
     pub fn goome_now_ms() -> c_long;
     pub fn goome_mode(g: *mut goome) -> c_int;
     pub fn goome_window_title(g: *mut goome, title: *const c_char) -> c_int;
+    pub fn goome_window_icon(g: *mut goome, b: *const goome_bitmap) -> c_int;
     /// Logical client size
     pub fn goome_window_size(g: *mut goome, w: c_int, h: c_int) -> c_int;
     /// Set=1 moves it, 0 reads it. ENOTSUP where the os wont say (wayland)

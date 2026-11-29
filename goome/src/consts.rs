@@ -513,6 +513,7 @@ pub const PRESET_HIGH_CONTRAST: i32 = sys::GOOME_PRESET_HIGH_CONTRAST;
 /// Theme preset: rose.
 pub const PRESET_ROSE: i32 = sys::GOOME_PRESET_ROSE;
 /// How many presets there are.
+pub const PRESET_SKY: i32 = sys::GOOME_PRESET_SKY;
 pub const PRESET_COUNT: i32 = sys::GOOME_PRESET_COUNT;
 /// Key action: copy.
 pub const ACT_COPY: i32 = sys::GOOME_ACT_COPY;

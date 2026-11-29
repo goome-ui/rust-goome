@@ -880,6 +880,11 @@ impl Goome {
         self.fail(unsafe { sys::goome_window_title(self.raw(), t.as_ptr()) })
     }
 
+    /// Sets the window icon, `None` goes back to the default. The bitmap gets copied, max 1024 px. `ENOTSUP` for overlays and offscreen.
+    pub fn window_icon(&self, icon: Option<&Bitmap>) -> Result<()> {
+        self.fail(unsafe { sys::goome_window_icon(self.raw(), icon.map_or(ptr::null(), |b| b.raw())) })
+    }
+
     /// Sets the logical client size.
     pub fn window_size(&self, w: i32, h: i32) -> Result<()> {
         self.fail(unsafe { sys::goome_window_size(self.raw(), w, h) })

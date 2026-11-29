@@ -160,6 +160,12 @@ fn offscreen() {
     assert_eq!(g.monitors()[0].pw, 600);
     assert!(g.resize(0, 10, 1.0).is_err());
     g.window_title("renamed").unwrap();
+    let px = vec![0xFF336699u32; 16 * 16];
+    let icon = goome::Bitmap::from_argb(&px, 16, 16).unwrap();
+    assert_eq!(g.window_icon(Some(&icon)).err().unwrap().code, goome::ENOTSUP);
+    assert_eq!(g.window_icon(None).err().unwrap().code, goome::ENOTSUP);
+    let huge = goome::Bitmap::from_argb(&vec![0xFF000000u32; 1025], 1025, 1).unwrap();
+    assert_eq!(g.window_icon(Some(&huge)).err().unwrap().code, goome::EARG);
     assert_eq!(g.monitors()[0].name, "renamed");
     assert!(g.window_pos().is_err());
     assert_eq!(g.clipboard_get().unwrap(), "");

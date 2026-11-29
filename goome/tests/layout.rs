@@ -335,6 +335,7 @@ fn mine_consts() -> Vec<(&'static str, i32)> {
         ("GOOME_PRESET_MINT", goome::PRESET_MINT),
         ("GOOME_PRESET_HIGH_CONTRAST", goome::PRESET_HIGH_CONTRAST),
         ("GOOME_PRESET_ROSE", goome::PRESET_ROSE),
+        ("GOOME_PRESET_SKY", goome::PRESET_SKY),
         ("GOOME_PRESET_COUNT", goome::PRESET_COUNT),
         ("GOOME_ACT_COPY", goome::ACT_COPY),
         ("GOOME_ACT_CUT", goome::ACT_CUT),
