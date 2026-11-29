@@ -145,6 +145,7 @@ fn offscreen() {
     let mut small = vec![0u8; 8];
     assert!(g.frame_copy(&mut small, 16, goome::FMT_RGBA, Some(goome::Rect::new(0, 0, 4, 4))).is_err());
     assert!(g.frame_copy(&mut rgba, 16, goome::FMT_RGBA, Some(goome::Rect::new(398, 0, 4, 4))).is_err());
+    assert!(g.frame_copy(&mut rgba, 16, goome::FMT_RGBA, Some(goome::Rect::new(i32::MAX, 0, 4, 4))).is_err());
 
     g.push(&Event::down(12.0, 13.0, 1)).unwrap();
     g.push(&Event::key('q' as i32, 0, "q")).unwrap();
@@ -159,6 +160,12 @@ fn offscreen() {
     assert_eq!(g.monitors()[0].pw, 600);
     assert!(g.resize(0, 10, 1.0).is_err());
     g.window_title("renamed").unwrap();
+    let px = vec![0xFF336699u32; 16 * 16];
+    let icon = goome::Bitmap::from_argb(&px, 16, 16).unwrap();
+    assert_eq!(g.window_icon(Some(&icon)).err().unwrap().code, goome::ENOTSUP);
+    assert_eq!(g.window_icon(None).err().unwrap().code, goome::ENOTSUP);
+    let huge = goome::Bitmap::from_argb(&vec![0xFF000000u32; 1025], 1025, 1).unwrap();
+    assert_eq!(g.window_icon(Some(&huge)).err().unwrap().code, goome::EARG);
     assert_eq!(g.monitors()[0].name, "renamed");
     assert!(g.window_pos().is_err());
     assert_eq!(g.clipboard_get().unwrap(), "");

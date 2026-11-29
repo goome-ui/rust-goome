@@ -205,6 +205,7 @@ fn everything(ui: &mut Ui, st: &mut State) {
         if let Some(mut m) = p.modal("Sure?", &mut st.modal) {
             m.label("yes");
         }
+        assert!(p.store("count", (1 << 24) + 1).is_empty());
         let store = p.store("count", 2);
         store[0] += 1.0;
         st.stored = store[0];
@@ -283,6 +284,10 @@ fn themes_and_skins() {
     let made = Theme::make(0xFF336699, true, 7.0);
     assert_eq!((made.accent, made.radius), (0xFF336699, 7.0));
     assert!(Theme::preset(999).is_err());
+    let sky = Theme::preset(goome::PRESET_SKY).unwrap();
+    assert_ne!(sky.bg, dark.bg);
+    assert_ne!(sky.accent, light.accent);
+    assert!(Theme::preset(goome::PRESET_COUNT).is_err());
     let mut t = *ui.theme();
     t.set_light();
     ui.set_theme(&t);

@@ -160,6 +160,14 @@ pub(crate) fn to_chars(s: &str, out: &mut [c_char]) {
     }
 }
 
+pub(crate) fn fits(len: usize, w: usize, h: usize, stride: usize) -> bool {
+    let top = i32::MAX as usize;
+    if w > stride || w > top || h > top || stride > top {
+        return false;
+    }
+    h == 0 || (h - 1).checked_mul(stride).and_then(|n| n.checked_add(w)).is_some_and(|n| len >= n)
+}
+
 pub(crate) fn check(r: c_int) -> Result<()> {
     if r < 0 {
         Err(Error::code(r))
@@ -197,7 +205,7 @@ pub fn now_ms() -> i64 {
 
 /// Writes pixels out as a ppm file. `stride` is in pixels.
 pub fn save_ppm(path: &str, px: &[u32], w: usize, h: usize, stride: usize) -> Result<()> {
-    if w > stride || (h > 0 && px.len() < (h - 1) * stride + w) {
+    if !fits(px.len(), w, h, stride) {
         return Err(Error::new(EARG, "the pixels dont fit that size"));
     }
     let p = cstr(path);
@@ -872,6 +880,11 @@ impl Goome {
         self.fail(unsafe { sys::goome_window_title(self.raw(), t.as_ptr()) })
     }
 
+    /// Sets the window icon, `None` goes back to the default. The bitmap gets copied, max 1024 px. `ENOTSUP` for overlays and offscreen.
+    pub fn window_icon(&self, icon: Option<&Bitmap>) -> Result<()> {
+        self.fail(unsafe { sys::goome_window_icon(self.raw(), icon.map_or(ptr::null(), |b| b.raw())) })
+    }
+
     /// Sets the logical client size.
     pub fn window_size(&self, w: i32, h: i32) -> Result<()> {
         self.fail(unsafe { sys::goome_window_size(self.raw(), w, h) })
@@ -1016,11 +1029,14 @@ impl Goome {
     pub fn frame_copy(&self, dst: &mut [u8], stride_bytes: usize, format: i32, r: Option<Rect>) -> Result<()> {
         let f = self.last_frame()?;
         let r = r.unwrap_or(Rect::new(0, 0, f.raw.w, f.raw.h));
-        if r.x < 0 || r.y < 0 || r.w < 0 || r.h < 0 || r.x + r.w > f.raw.w || r.y + r.h > f.raw.h {
+        if r.x < 0 || r.y < 0 || r.w < 0 || r.h < 0 || r.w > f.raw.w - r.x || r.h > f.raw.h - r.y {
             return Err(Error::new(EARG, "that rect isnt inside the frame"));
         }
+        if stride_bytes > i32::MAX as usize {
+            return Err(Error::new(EARG, "dst is too small for that rect"));
+        }
         let need = if r.h == 0 { 0 } else { (r.h as usize - 1) * stride_bytes + r.w as usize * 4 };
-        if stride_bytes < r.w as usize * 4 || dst.len() < need || stride_bytes > i32::MAX as usize {
+        if stride_bytes < r.w as usize * 4 || dst.len() < need {
             return Err(Error::new(EARG, "dst is too small for that rect"));
         }
         let rr = r.raw();
